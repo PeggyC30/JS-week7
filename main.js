@@ -83,6 +83,44 @@ function renderData(data) {
 // LV3 篩選地區功能
 const regionSearch = document.querySelector(".regionSearch");
 
+function renderChart(data) {
+  const chart = c3.generate({
+    bindto: "#chart",
+    size: {
+      width: 162,
+      height: 192,
+    },
+    data: {
+      columns: data, // 資料存放
+      type: "donut", // 圖表種類
+      colors: {
+        高雄: "#E68618",
+        台中: "#5151D3",
+        台北: "#26BFC7",
+      },
+    },
+    donut: {
+      width: 12,
+      title: "套票地區比重",
+      label: {
+        show: false,
+      },
+    },
+  });
+}
+
+function formatData() {
+  const obj = {};
+  data.forEach(function (item) {
+    if (!obj[item.area]) {
+      obj[item.area] = 1;
+    } else {
+      obj[item.area]++;
+    }
+  });
+  renderChart(Object.entries(obj));
+}
+
 function filterData() {
   let filterResult = [];
   data.forEach(function (item) {
@@ -146,7 +184,10 @@ function addData() {
   renderData(data);
   addTicketForm.reset();
 }
-addTicketBtn.addEventListener("click", addData);
+addTicketBtn.addEventListener("click", function () {
+  addData();
+  formatData();
+});
 
 // week 6 向伺服器取得資料
 const url = "https://raw.githubusercontent.com/hexschool/js-training/main/travelApi.json";
@@ -168,7 +209,9 @@ async function getData() {
   try {
     const res = await axios.get(url);
     data = res.data.data;
+
     renderData(data);
+    formatData();
   } catch (error) {
     console.log("發生錯誤");
   }
