@@ -148,6 +148,45 @@ const ticketDescription = document.querySelector("#ticketDescription");
 const addTicketBtn = document.querySelector(".addTicket-btn");
 const addTicketForm = document.querySelector(".addTicket-form");
 
+function checkFormValue() {
+  const messageX = document.querySelectorAll("[data-message]");
+  messageX.forEach((p) => (p.textContent = ""));
+  const constraints = {
+    套票名稱: {
+      presence: { message: "^必填" },
+    },
+    圖片網址: {
+      presence: {
+        message: "^必填",
+      },
+      url: {
+        schemes: ["http", "https"],
+        message: "^必須是正確的網址",
+      },
+    },
+    套票金額: {
+      presence: {
+        message: "^必填",
+      },
+      numericality: {
+        greaterThan: 0,
+        message: "^必須大於 0",
+      },
+    },
+  };
+  const errors = validate(addTicketForm, constraints);
+
+  if (errors) {
+    const errorArr = Object.keys(errors);
+    errorArr.forEach(function (item) {
+      const messageP = document.querySelector(`[data-message="${item}"]`);
+
+      messageP.textContent = errors[item][0];
+    });
+  }
+  return errors;
+}
+
 function addData() {
   let obj = {
     id: data.length,
@@ -159,26 +198,36 @@ function addData() {
     price: Number(ticketPrice.value.trim()),
     rate: Number(ticketRate.value.trim()),
   };
-  let errorMsg = "";
-  if (!obj.name) {
-    errorMsg = "套票名稱為必填!";
-  } else if (!obj.imgUrl) {
-    errorMsg = "圖片網址為必填!";
-  } else if (!obj.area) {
-    errorMsg = "請選擇地區!";
-  } else if (obj.price <= 0) {
-    errorMsg = "套票金額必須大於 0!";
-  } else if (obj.group < 1) {
-    errorMsg = "套票組數必須至少為 1!";
-  } else if (obj.rate < 1 || obj.rate > 10) {
-    errorMsg = "套票星級必須在 1 至 10 之間!";
-  } else if (obj.description.length > 100) {
-    errorMsg = "套票描述必填，且不能超過 100 字!";
-  }
-  if (errorMsg) {
-    alert(errorMsg);
+
+  // 驗證欄位
+  // if...else...
+
+  // let errorMsg = "";
+  // if (!obj.name) {
+  //   errorMsg = "套票名稱為必填!";
+  // } else if (!obj.imgUrl) {
+  //   errorMsg = "圖片網址為必填!";
+  // } else if (!obj.area) {
+  //   errorMsg = "請選擇地區!";
+  // } else if (obj.price <= 0) {
+  //   errorMsg = "套票金額必須大於 0!";
+  // } else if (obj.group < 1) {
+  //   errorMsg = "套票組數必須至少為 1!";
+  // } else if (obj.rate < 1 || obj.rate > 10) {
+  //   errorMsg = "套票星級必須在 1 至 10 之間!";
+  // } else if (obj.description.length > 100) {
+  //   errorMsg = "套票描述必填，且不能超過 100 字!";
+  // }
+  // if (errorMsg) {
+  //   alert(errorMsg);
+  //   return;
+  // }
+
+  // validate 套件寫法
+  if (checkFormValue()) {
     return;
   }
+
   data.push(obj);
   regionSearch.value = "";
   renderData(data);
